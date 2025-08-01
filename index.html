@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مزدانه للمطرزات - نظام إدارة المبيعات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+        .tab-active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-gradient { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .print-hidden { display: none; }
+        @media print {
+            .no-print { display: none !important; }
+            .print-hidden { display: block !important; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 to-pink-50 min-h-screen">
+    
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2"><img src="motarazat_logo.jpg" alt="Mazdana Embroidery Logo" 
+       class="mx-auto max-h-[200px] w-auto object-contain"></h1>
+                <p class="text-gray-600">تسجيل الدخول للنظام</p>
+
+                <div class="mt-3 p-3 bg-blue-50 rounded-lg text-sm text-blue-700">
+                    <p><strong>ملاحظة:</strong> بياناتك محفوظة على هذا الجهاز فقط</p>
+                    <p>لاستخدام نفس الحساب على جهاز آخر، أنشئ حساب جديد</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">اسم المستخدم</label>
+                    <input type="text" id="loginUsername" placeholder="أدخل اسم المستخدم" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" onkeypress="if(event.key==='Enter') login()">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">كلمة المرور</label>
+                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" onkeypress="if(event.key==='Enter') login()">
+                </div>
+                
+                <button onclick="login()" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all font-semibold">دخول</button>
+                
+                <div class="text-center">
+                    <p class="text-gray-600 text-sm">ليس لديك حساب؟</p>
+                    <button onclick="showRegister()" class="text-purple-600 hover:text-purple-800 font-semibold">إنشاء حساب جديد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="min-h-screen flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2"> <img src="motarazat_logo.jpg" alt="Mazdana Embroidery Logo" 
+       class="mx-auto max-h-[200px] w-auto object-contain"></h1>
+                <h2 class="text-xl font-semibold text-gray-700 mb-2">إنشاء حساب جديد</h2>
+                <p class="text-gray-600">أدخل بياناتك لإنشاء حساب</p>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">اسم المستخدم</label>
+                    <input type="text" id="regUsername" placeholder="اختر اسم مستخدم" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" onkeypress="if(event.key==='Enter') register()">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">كلمة المرور</label>
+                    <input type="password" id="regPassword" placeholder="اختر كلمة مرور" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" onkeypress="if(event.key==='Enter') register()">
+                </div>
+                
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">تأكيد كلمة المرور</label>
+                    <input type="password" id="regConfirmPassword" placeholder="أعد كتابة كلمة المرور" class="w-full border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent" onkeypress="if(event.key==='Enter') register()">
+                </div>
+                
+                <button onclick="register()" class="w-full bg-gradient-to-r from-green-500 to-blue-500 text-white py-3 rounded-lg hover:from-green-600 hover:to-blue-600 transition-all font-semibold">إنشاء الحساب</button>
+                
+                <div class="text-center">
+                    <button onclick="showLogin()" class="text-purple-600 hover:text-purple-800 font-semibold">العودة لتسجيل الدخول</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="container mx-auto p-6 hidden">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <div class="flex justify-between items-center">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">مزدانه للمطرزات</h1>
+                <div class="text-left">
+                    <p class="text-gray-600">مرحباً، <span id="currentUser" class="font-semibold"></span></p>
+                    <button onclick="logout()" class="text-red-600 hover:text-red-800 text-sm underline cursor-pointer font-semibold px-3 py-2 rounded hover:bg-red-50 border border-red-300 hover:border-red-500 transition-all">تسجيل الخروج</button>
+                </div>
+            </div>
+            <p class="text-gray-600">نظام متكامل لإدارة المبيعات والمخزون</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap justify-center mb-8 bg-white rounded-lg shadow-lg p-2">
+            <button onclick="showTab('sales')" id="salesTab" class="tab-active text-white px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all">المبيعات</button>
+            <button onclick="showTab('inventory')" id="inventoryTab" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-gray-300">المخزون</button>
+            <button onclick="showTab('threads')" id="threadsTab" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-gray-300">الخيوط</button>
+            <button onclick="showTab('fabrics')" id="fabricsTab" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-gray-300">الأقمشة</button>
+            <button onclick="showTab('reports')" id="reportsTab" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-gray-300">التقارير</button>
+            <button onclick="undoLastAction()" id="undoBtn" class="bg-orange-500 text-white px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-orange-600 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>تراجع</button>
+            <button onclick="redoLastAction()" id="redoBtn" class="bg-green-500 text-white px-6 py-3 rounded-lg mx-1 mb-2 font-semibold transition-all hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>إعادة</button>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="salesSection" class="tab-content">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">إضافة مبيعة جديدة</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <input type="text" id="modelName" placeholder="اسم الموديل" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="text" id="customerName" placeholder="اسم العميل" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="number" id="quantity" placeholder="الكمية" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="number" id="price" placeholder="السعر (دينار)" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                </div>
+                <button onclick="addSale()" class="mt-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all font-semibold">إضافة المبيعة</button>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">سجل المبيعات</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-right">التاريخ</th>
+                                <th class="px-4 py-2 text-right">الموديل</th>
+                                <th class="px-4 py-2 text-right">العميل</th>
+                                <th class="px-4 py-2 text-right">الكمية</th>
+                                <th class="px-4 py-2 text-right">السعر</th>
+                                <th class="px-4 py-2 text-right">المجموع</th>
+                                <th class="px-4 py-2 text-right">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventorySection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">إدارة المخزون</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <input type="text" id="invModelName" placeholder="اسم الموديل" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="number" id="invQuantity" placeholder="الكمية" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <button onclick="addInventory()" class="bg-gradient-to-r from-green-500 to-blue-500 text-white px-6 py-2 rounded-lg hover:from-green-600 hover:to-blue-600 transition-all font-semibold">إضافة للمخزون</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">المخزون الحالي</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-right">اسم الموديل</th>
+                                <th class="px-4 py-2 text-right">الكمية الأصلية</th>
+                                <th class="px-4 py-2 text-right">الكمية الحالية</th>
+                                <th class="px-4 py-2 text-right">المباع</th>
+                                <th class="px-4 py-2 text-right">الحالة</th>
+                                <th class="px-4 py-2 text-right">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threads Tab -->
+        <div id="threadsSection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">إدارة الخيوط</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="threadType" placeholder="نوع الخيط" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="text" id="threadColor" placeholder="اللون" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="number" id="threadQuantity" placeholder="الكمية (متر)" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <button onclick="addThread()" class="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 py-2 rounded-lg hover:from-yellow-600 hover:to-orange-600 transition-all font-semibold">إضافة خيط</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">مخزون الخيوط</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-right">نوع الخيط</th>
+                                <th class="px-4 py-2 text-right">اللون</th>
+                                <th class="px-4 py-2 text-right">الكمية (متر)</th>
+                                <th class="px-4 py-2 text-right">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="threadsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fabrics Tab -->
+        <div id="fabricsSection" class="tab-content hidden">
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">إدارة الأقمشة</h2>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="text" id="fabricType" placeholder="نوع القماش" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="text" id="fabricColor" placeholder="اللون" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <input type="number" id="fabricQuantity" placeholder="الكمية (متر)" class="border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <button onclick="addFabric()" class="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-2 rounded-lg hover:from-indigo-600 hover:to-purple-600 transition-all font-semibold">إضافة قماش</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">مخزون الأقمشة</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-right">نوع القماش</th>
+                                <th class="px-4 py-2 text-right">اللون</th>
+                                <th class="px-4 py-2 text-right">الكمية (متر)</th>
+                                <th class="px-4 py-2 text-right">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fabricsTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reportsSection" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">إجمالي المبيعات</h3>
+                    <div class="text-3xl font-bold text-green-600" id="totalSales">0 دينار</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">عدد القطع المباعة</h3>
+                    <div class="text-3xl font-bold text-blue-600" id="totalPieces">0 قطعة</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">تقرير شامل</h3>
+                    <button onclick="printReport()" class="no-print bg-gradient-to-r from-gray-500 to-gray-600 text-white px-4 py-2 rounded-lg hover:from-gray-600 hover:to-gray-700 transition-all font-semibold">طباعة التقرير</button>
+                </div>
+                <div id="fullReport"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = '';
+        let sales = [];
+        let inventory = [];
+        let threads = [];
+        let fabrics = [];
+        let undoStack = [];
+        let redoStack = [];
+        let maxUndoSteps = 10;
+
+        // Authentication functions
+        function showLogin() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('registerScreen').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.remove('hidden');
+        }
+
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!username || !password || !confirmPassword) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert('كلمة المرور غير متطابقة');
+                return;
+            }
+
+            if (username.length < 3) {
+                alert('اسم المستخدم يجب أن يكون 3 أحرف على الأقل');
+                return;
+            }
+
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            if (users[username]) {
+                alert('اسم المستخدم موجود بالفعل');
+                return;
+            }
+
+            // Save new user
+            users[username] = {
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert('تم إنشاء الحساب بنجاح! يمكنك الآن تسجيل الدخول');
+            showLogin();
+            
+            // Clear form
+            document.getElementById('regUsername').value = '';
+            document.getElementById('regPassword').value = '';
+            document.getElementById('regConfirmPassword').value = '';
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                alert('يرجى إدخال اسم المستخدم وكلمة المرور');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users')) || {};
+            
+            if (!users[username] || users[username].password !== password) {
+                alert('اسم المستخدم أو كلمة المرور غير صحيحة');
+                return;
+            }
+
+            // Login successful
+            currentUser = username;
+            localStorage.setItem('lastLoggedInUser', username);
+            document.getElementById('currentUser').textContent = username;
+            
+            // Clear any previous data
+            sales = [];
+            inventory = [];
+            threads = [];
+            fabrics = [];
+            
+            // Hide login screen and show main app
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('registerScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            // Load user data
+            loadUserData();
+            
+            // Make sure we're on the sales tab
+            showTab('sales');
+            
+            // Clear login form
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function logout() {
+            if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+                try {
+                    // Save current user data before logout
+                    if (currentUser) {
+                        saveUserData();
+                    }
+                    
+                    // Clear current session
+                    currentUser = '';
+                    sales = [];
+                    inventory = [];
+                    threads = [];
+                    fabrics = [];
+                    undoStack = [];
+                    redoStack = [];
+                    
+                    // Hide main app and show login screen
+                    document.getElementById('mainApp').classList.add('hidden');
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    
+                    alert('تم تسجيل الخروج بنجاح');
+                } catch (error) {
+                    console.error('خطأ في تسجيل الخروج:', error);
+                    alert('حدث خطأ أثناء تسجيل الخروج. سيتم إعادة تحميل الصفحة.');
+                    location.reload();
+                }
+            }
+        }
+
+        // Undo functionality
+        function saveStateForUndo(action, data) {
+            const state = {
+                action: action,
+                timestamp: Date.now(),
+                data: data,
+                sales: JSON.parse(JSON.stringify(sales)),
+                inventory: JSON.parse(JSON.stringify(inventory)),
+                threads: JSON.parse(JSON.stringify(threads)),
+                fabrics: JSON.parse(JSON.stringify(fabrics))
+            };
+            
+            undoStack.push(state);
+            
+            // Clear redo stack when new action is performed
+            redoStack = [];
+            
+            // Keep only the last maxUndoSteps states
+            if (undoStack.length > maxUndoSteps) {
+                undoStack.shift();
+            }
+            
+            updateUndoRedoButtons();
+        }
+
+        function undoLastAction() {
+            if (undoStack.length === 0) {
+                alert('لا توجد عمليات للتراجع عنها');
+                return;
+            }
+            
+            // Save current state to redo stack before undoing
+            const currentState = {
+                action: 'إعادة',
+                timestamp: Date.now(),
+                data: null,
+                sales: JSON.parse(JSON.stringify(sales)),
+                inventory: JSON.parse(JSON.stringify(inventory)),
+                threads: JSON.parse(JSON.stringify(threads)),
+                fabrics: JSON.parse(JSON.stringify(fabrics))
+            };
+            redoStack.push(currentState);
+            
+            const lastState = undoStack.pop();
+            
+            // Restore the previous state
+            sales = JSON.parse(JSON.stringify(lastState.sales));
+            inventory = JSON.parse(JSON.stringify(lastState.inventory));
+            threads = JSON.parse(JSON.stringify(lastState.threads));
+            fabrics = JSON.parse(JSON.stringify(lastState.fabrics));
+            
+            // Save the restored state
+            saveUserData();
+            
+            // Refresh displays
+            displaySales();
+            displayInventory();
+            displayThreads();
+            displayFabrics();
+            
+            updateUndoRedoButtons();
+            
+            alert(`تم التراجع عن: ${lastState.action}`);
+        }
+
+        function redoLastAction() {
+            if (redoStack.length === 0) {
+                alert('لا توجد عمليات للإعادة');
+                return;
+            }
+            
+            // Save current state to undo stack before redoing
+            const currentState = {
+                action: 'تراجع',
+                timestamp: Date.now(),
+                data: null,
+                sales: JSON.parse(JSON.stringify(sales)),
+                inventory: JSON.parse(JSON.stringify(inventory)),
+                threads: JSON.parse(JSON.stringify(threads)),
+                fabrics: JSON.parse(JSON.stringify(fabrics))
+            };
+            undoStack.push(currentState);
+            
+            const redoState = redoStack.pop();
+            
+            // Restore the redo state
+            sales = JSON.parse(JSON.stringify(redoState.sales));
+            inventory = JSON.parse(JSON.stringify(redoState.inventory));
+            threads = JSON.parse(JSON.stringify(redoState.threads));
+            fabrics = JSON.parse(JSON.stringify(redoState.fabrics));
+            
+            // Save the restored state
+            saveUserData();
+            
+            // Refresh displays
+            displaySales();
+            displayInventory();
+            displayThreads();
+            displayFabrics();
+            
+            updateUndoRedoButtons();
+            
+            alert('تم إعادة العملية');
+        }
+
+        function updateUndoRedoButtons() {
+            const undoBtn = document.getElementById('undoBtn');
+            const redoBtn = document.getElementById('redoBtn');
+            
+            if (undoBtn) {
+                undoBtn.disabled = undoStack.length === 0;
+            }
+            
+            if (redoBtn) {
+                redoBtn.disabled = redoStack.length === 0;
+            }
+        }
+
+        function loadUserData() {
+            if (!currentUser) return;
+            
+            const userKey = `user_${currentUser}`;
+            
+            // Try to load complete data first
+            const completeData = localStorage.getItem(`${userKey}_complete`);
+            if (completeData) {
+                try {
+                    const userData = JSON.parse(completeData);
+                    sales = userData.sales || [];
+                    inventory = userData.inventory || [];
+                    threads = userData.threads || [];
+                    fabrics = userData.fabrics || [];
+                } catch (e) {
+                    // Fallback to individual items
+                    loadIndividualData(userKey);
+                }
+            } else {
+                // Load individual data items
+                loadIndividualData(userKey);
+            }
+            
+            // Convert old inventory format to new format
+            inventory = inventory.map(item => {
+                if (typeof item.originalQuantity === 'undefined') {
+                    return {
+                        ...item,
+                        originalQuantity: item.quantity || 0,
+                        currentQuantity: item.quantity || 0,
+                        soldQuantity: 0
+                    };
+                }
+                return item;
+            });
+
+            // Recalculate inventory after loading
+            recalculateInventoryFromSales();
+            
+            // Display all data
+            displaySales();
+            displayInventory();
+            displayThreads();
+            displayFabrics();
+            
+            // Update undo button
+            updateUndoRedoButtons();
+        }
+        
+        function loadIndividualData(userKey) {
+            sales = JSON.parse(localStorage.getItem(`${userKey}_sales`)) || [];
+            inventory = JSON.parse(localStorage.getItem(`${userKey}_inventory`)) || [];
+            threads = JSON.parse(localStorage.getItem(`${userKey}_threads`)) || [];
+            fabrics = JSON.parse(localStorage.getItem(`${userKey}_fabrics`)) || [];
+        }
+
+        function saveUserData() {
+            if (!currentUser) return;
+            
+            const userKey = `user_${currentUser}`;
+            const userData = {
+                sales: sales,
+                inventory: inventory,
+                threads: threads,
+                fabrics: fabrics,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            // Save to localStorage
+            localStorage.setItem(`${userKey}_sales`, JSON.stringify(sales));
+            localStorage.setItem(`${userKey}_inventory`, JSON.stringify(inventory));
+            localStorage.setItem(`${userKey}_threads`, JSON.stringify(threads));
+            localStorage.setItem(`${userKey}_fabrics`, JSON.stringify(fabrics));
+            localStorage.setItem(`${userKey}_lastUpdated`, userData.lastUpdated);
+            
+            // Also save complete user data as backup
+            localStorage.setItem(`${userKey}_complete`, JSON.stringify(userData));
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('button[id$="Tab"]').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+                btn.classList.remove('text-white');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + 'Section').classList.remove('hidden');
+            document.getElementById(tabName + 'Tab').classList.add('tab-active');
+            document.getElementById(tabName + 'Tab').classList.remove('bg-gray-200', 'text-gray-700');
+            document.getElementById(tabName + 'Tab').classList.add('text-white');
+
+            if (tabName === 'reports') {
+                generateReports();
+            }
+        }
+
+        // Sales functions
+        function addSale() {
+            const modelName = document.getElementById('modelName').value.trim();
+            const customerName = document.getElementById('customerName').value.trim();
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const price = parseFloat(document.getElementById('price').value);
+
+            if (!modelName || !customerName || !quantity || !price) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+
+            // Save state for undo
+            saveStateForUndo('إضافة مبيعة', { modelName, customerName, quantity, price });
+
+            const sale = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('en-GB'),
+                modelName,
+                customerName,
+                quantity,
+                price,
+                total: quantity * price
+            };
+
+            sales.push(sale);
+            
+            // Recalculate all inventory quantities
+            recalculateInventoryFromSales();
+            
+            saveUserData();
+            
+            // Clear form
+            document.getElementById('modelName').value = '';
+            document.getElementById('customerName').value = '';
+            document.getElementById('quantity').value = '';
+            document.getElementById('price').value = '';
+
+            displaySales();
+            displayInventory();
+        }
+
+        function deleteSale(saleId) {
+            if (confirm('هل أنت متأكد من حذف هذه المبيعة؟')) {
+                // Find the sale to delete
+                const saleToDelete = sales.find(s => s.id == saleId);
+                if (saleToDelete) {
+                    // Save state for undo
+                    saveStateForUndo('حذف مبيعة', saleToDelete);
+                    
+                    // Remove the sale
+                    sales = sales.filter(s => s.id != saleId);
+                    
+                    // Update inventory immediately
+                    recalculateInventoryFromSales();
+                    
+                    // Save and refresh displays
+                    saveUserData();
+                    displaySales();
+                    displayInventory();
+                    
+                    alert('تم حذف المبيعة وتحديث المخزون بنجاح');
+                }
+            }
+        }
+
+        function editSale(id) {
+            const sale = sales.find(s => s.id == id);
+            if (sale) {
+                // Save state for undo
+                saveStateForUndo('تعديل مبيعة', sale);
+                
+                // Fill the form with current values
+                document.getElementById('modelName').value = sale.modelName;
+                document.getElementById('customerName').value = sale.customerName;
+                document.getElementById('quantity').value = sale.quantity;
+                document.getElementById('price').value = sale.price;
+                
+                // Remove the old sale
+                sales = sales.filter(s => s.id != id);
+                
+                // Update inventory immediately after removing the sale
+                recalculateInventoryFromSales();
+                
+                // Save and refresh displays
+                saveUserData();
+                displaySales();
+                displayInventory();
+                
+                alert('تم تحميل بيانات المبيعة للتعديل. يرجى إدخال البيانات الجديدة والضغط على إضافة المبيعة');
+            }
+        }
+
+        function displaySales() {
+            const tbody = document.getElementById('salesTable');
+            tbody.innerHTML = '';
+
+            sales.forEach(sale => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-2">${sale.date}</td>
+                    <td class="px-4 py-2">${sale.modelName}</td>
+                    <td class="px-4 py-2">${sale.customerName}</td>
+                    <td class="px-4 py-2">${sale.quantity}</td>
+                    <td class="px-4 py-2">${sale.price} دينار</td>
+                    <td class="px-4 py-2 font-semibold">${sale.total} دينار</td>
+                    <td class="px-4 py-2">
+                        <button class="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 font-semibold text-sm ml-2 shadow-md transition-all duration-200" onclick="editSale(${sale.id})"><span style="font-size: 1rem;">✏️</span> تعديل</button>
+                        <button class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 font-semibold text-sm shadow-md transition-all duration-200" onclick="deleteSale(${sale.id})"><span style="font-size: 1rem;">🗑️</span> حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Inventory functions
+        function addInventory() {
+            const modelName = document.getElementById('invModelName').value.trim();
+            const quantity = parseInt(document.getElementById('invQuantity').value);
+
+            if (!modelName || !quantity || quantity <= 0) {
+                alert('يرجى ملء جميع الحقول بقيم صحيحة');
+                return;
+            }
+
+            // Save state for undo
+            saveStateForUndo('إضافة للمخزون', { modelName, quantity });
+
+            const existingItem = inventory.find(item => item.modelName === modelName);
+            if (existingItem) {
+                existingItem.originalQuantity = quantity; // Set to new quantity, not add
+            } else {
+                inventory.push({
+                    id: Date.now(),
+                    modelName,
+                    originalQuantity: quantity,
+                    currentQuantity: quantity,
+                    soldQuantity: 0
+                });
+            }
+
+            // Recalculate all quantities based on sales
+            recalculateInventoryFromSales();
+            
+            saveUserData();
+            
+            document.getElementById('invModelName').value = '';
+            document.getElementById('invQuantity').value = '';
+            
+            displayInventory();
+        }
+
+        function deleteInventory(itemId) {
+            if (confirm('هل أنت متأكد من حذف هذا العنصر؟')) {
+                for (let i = 0; i < inventory.length; i++) {
+                    if (inventory[i].id == itemId) {
+                        saveStateForUndo('حذف من المخزون', inventory[i]);
+                        inventory.splice(i, 1);
+                        break;
+                    }
+                }
+                saveUserData();
+                displayInventory();
+                alert('تم حذف العنصر بنجاح');
+            }
+        }
+
+        function editInventory(id) {
+            const item = inventory.find(i => i.id == id);
+            if (item) {
+                document.getElementById('invModelName').value = item.modelName;
+                document.getElementById('invQuantity').value = item.originalQuantity;
+                
+                // Save state for undo
+                saveStateForUndo('تعديل المخزون', item);
+                
+                // Remove the old item
+                inventory = inventory.filter(i => i.id != id);
+                saveUserData();
+                displayInventory();
+            }
+        }
+
+        function recalculateInventoryFromSales() {
+            // Reset all inventory quantities to original
+            inventory.forEach(item => {
+                item.currentQuantity = item.originalQuantity;
+                item.soldQuantity = 0;
+            });
+
+            // Recalculate based on all sales
+            sales.forEach(sale => {
+                const invItem = inventory.find(item => item.modelName === sale.modelName);
+                if (invItem) {
+                    invItem.currentQuantity = Math.max(0, invItem.currentQuantity - sale.quantity);
+                    invItem.soldQuantity += sale.quantity;
+                }
+            });
+        }
+
+        function displayInventory() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = '';
+
+            inventory.forEach(item => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                
+                const status = item.currentQuantity > 0 ? 'متوفر' : 'نفد المخزون';
+                const statusColor = item.currentQuantity > 0 ? 'text-green-600' : 'text-red-600';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2 font-semibold">${item.modelName}</td>
+                    <td class="px-4 py-2 text-blue-600 font-semibold">${item.originalQuantity || 0}</td>
+                    <td class="px-4 py-2 ${statusColor} font-semibold">${item.currentQuantity || 0}</td>
+                    <td class="px-4 py-2 text-orange-600 font-semibold">${item.soldQuantity || 0}</td>
+                    <td class="px-4 py-2 ${statusColor} font-semibold">${status}</td>
+                    <td class="px-4 py-2">
+                        <button class="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 font-semibold text-sm ml-2 shadow-md transition-all duration-200" onclick="editInventory(${item.id})"><span style="font-size: 1rem;">✏️</span> تعديل</button>
+                        <button class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 font-semibold text-sm shadow-md transition-all duration-200" onclick="deleteInventory(${item.id})"><span style="font-size: 1rem;">🗑️</span> حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Threads functions
+        function addThread() {
+            const type = document.getElementById('threadType').value.trim();
+            const color = document.getElementById('threadColor').value.trim();
+            const quantity = parseInt(document.getElementById('threadQuantity').value);
+
+            if (!type || !color || !quantity || quantity <= 0) {
+                alert('يرجى ملء جميع الحقول بقيم صحيحة');
+                return;
+            }
+
+            // Save state for undo
+            saveStateForUndo('إضافة خيط', { type, color, quantity });
+
+            threads.push({
+                id: Date.now(),
+                type,
+                color,
+                quantity
+            });
+
+            saveUserData();
+            
+            document.getElementById('threadType').value = '';
+            document.getElementById('threadColor').value = '';
+            document.getElementById('threadQuantity').value = '';
+            
+            displayThreads();
+        }
+
+        function deleteThread(threadId) {
+            if (confirm('هل أنت متأكد من حذف هذا الخيط؟')) {
+                for (let i = 0; i < threads.length; i++) {
+                    if (threads[i].id == threadId) {
+                        saveStateForUndo('حذف خيط', threads[i]);
+                        threads.splice(i, 1);
+                        break;
+                    }
+                }
+                saveUserData();
+                displayThreads();
+                alert('تم حذف الخيط بنجاح');
+            }
+        }
+
+        function editThread(id) {
+            const thread = threads.find(t => t.id == id);
+            if (thread) {
+                document.getElementById('threadType').value = thread.type;
+                document.getElementById('threadColor').value = thread.color;
+                document.getElementById('threadQuantity').value = thread.quantity;
+                
+                // Remove the old thread
+                threads = threads.filter(t => t.id != id);
+                saveUserData();
+                displayThreads();
+            }
+        }
+
+        function displayThreads() {
+            const tbody = document.getElementById('threadsTable');
+            tbody.innerHTML = '';
+
+            threads.forEach(thread => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-2">${thread.type}</td>
+                    <td class="px-4 py-2">${thread.color}</td>
+                    <td class="px-4 py-2">${thread.quantity} متر</td>
+                    <td class="px-4 py-2">
+                        <button class="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 font-semibold text-sm ml-2 shadow-md transition-all duration-200" onclick="editThread(${thread.id})"><span style="font-size: 1rem;">✏️</span> تعديل</button>
+                        <button class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 font-semibold text-sm shadow-md transition-all duration-200" onclick="deleteThread(${thread.id})"><span style="font-size: 1rem;">🗑️</span> حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Fabrics functions
+        function addFabric() {
+            const type = document.getElementById('fabricType').value.trim();
+            const color = document.getElementById('fabricColor').value.trim();
+            const quantity = parseInt(document.getElementById('fabricQuantity').value);
+
+            if (!type || !color || !quantity || quantity <= 0) {
+                alert('يرجى ملء جميع الحقول بقيم صحيحة');
+                return;
+            }
+
+            // Save state for undo
+            saveStateForUndo('إضافة قماش', { type, color, quantity });
+
+            fabrics.push({
+                id: Date.now(),
+                type,
+                color,
+                quantity
+            });
+
+            saveUserData();
+            
+            document.getElementById('fabricType').value = '';
+            document.getElementById('fabricColor').value = '';
+            document.getElementById('fabricQuantity').value = '';
+            
+            displayFabrics();
+        }
+
+        function deleteFabric(fabricId) {
+            if (confirm('هل أنت متأكد من حذف هذا القماش؟')) {
+                for (let i = 0; i < fabrics.length; i++) {
+                    if (fabrics[i].id == fabricId) {
+                        saveStateForUndo('حذف قماش', fabrics[i]);
+                        fabrics.splice(i, 1);
+                        break;
+                    }
+                }
+                saveUserData();
+                displayFabrics();
+                alert('تم حذف القماش بنجاح');
+            }
+        }
+
+        function editFabric(id) {
+            const fabric = fabrics.find(f => f.id == id);
+            if (fabric) {
+                document.getElementById('fabricType').value = fabric.type;
+                document.getElementById('fabricColor').value = fabric.color;
+                document.getElementById('fabricQuantity').value = fabric.quantity;
+                
+                // Remove the old fabric
+                fabrics = fabrics.filter(f => f.id != id);
+                saveUserData();
+                displayFabrics();
+            }
+        }
+
+        function displayFabrics() {
+            const tbody = document.getElementById('fabricsTable');
+            tbody.innerHTML = '';
+
+            fabrics.forEach(fabric => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-4 py-2">${fabric.type}</td>
+                    <td class="px-4 py-2">${fabric.color}</td>
+                    <td class="px-4 py-2">${fabric.quantity} متر</td>
+                    <td class="px-4 py-2">
+                        <button class="bg-blue-600 text-white px-3 py-2 rounded-lg hover:bg-blue-700 font-semibold text-sm ml-2 shadow-md transition-all duration-200" onclick="editFabric(${fabric.id})"><span style="font-size: 1rem;">✏️</span> تعديل</button>
+                        <button class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 font-semibold text-sm shadow-md transition-all duration-200" onclick="deleteFabric(${fabric.id})"><span style="font-size: 1rem;">🗑️</span> حذف</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Reports functions
+        function generateReports() {
+            const totalSales = sales.reduce((sum, sale) => sum + sale.total, 0);
+            const totalPieces = sales.reduce((sum, sale) => sum + sale.quantity, 0);
+
+            document.getElementById('totalSales').textContent = totalSales + ' دينار';
+            document.getElementById('totalPieces').textContent = totalPieces + ' قطعة';
+
+            const reportContainer = document.getElementById('fullReport');
+            reportContainer.innerHTML = `
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">ملخص المبيعات</h4>
+                        <p>إجمالي المبيعات: ${totalSales} دينار</p>
+                        <p>عدد القطع المباعة: ${totalPieces} قطعة</p>
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">المخزون الحالي</h4>
+                        ${inventory.map(item => `<p>${item.modelName}: ${item.currentQuantity} قطعة (${item.soldQuantity} مباع)</p>`).join('')}
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">مخزون الخيوط</h4>
+                        ${threads.map(thread => `<p>${thread.type} - ${thread.color}: ${thread.quantity} متر</p>`).join('')}
+                    </div>
+                    
+                    <div>
+                        <h4 class="font-bold text-lg mb-2">مخزون الأقمشة</h4>
+                        ${fabrics.map(fabric => `<p>${fabric.type} - ${fabric.color}: ${fabric.quantity} متر</p>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const lastUser = localStorage.getItem('lastLoggedInUser');
+            if (lastUser) {
+                // Auto-fill username for convenience
+                document.getElementById('loginUsername').value = lastUser;
+            }
+        });
+    </script>
+</body>
+</html>
